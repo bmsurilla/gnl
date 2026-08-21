@@ -2,16 +2,21 @@
 #include "get_next_line.h"
 #include <stdio.h>
 
-int	main()
+int	main(void)
 {
-	int 	fd;
+	int		fd;
 	char	*result;
 
 	fd = open("test.txt", O_RDONLY);
 	if (fd < 0)
-		return (0);
+		return (1);
 	result = get_next_line(fd);
-	printf("%s", result);
-	free(result);
+	while (result)
+	{
+		printf("%s", result);
+		free(result);
+		result = get_next_line(fd);
+	}
 	close(fd);
+	return (0);
 }
