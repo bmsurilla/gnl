@@ -5,17 +5,17 @@
 int	main(void)
 {
 	int		fd;
-	char	*result;
+	char	*line;
 
 	fd = open("test.txt", O_RDONLY);
 	if (fd < 0)
 		return (1);
-	result = get_next_line(fd);
-	while (result)
+	line = get_next_line(fd);
+	while (line)
 	{
-		printf("%s", result);
-		free(result);
-		result = get_next_line(fd);
+		printf("%s", line);
+		free(line);
+		line = get_next_line(fd);
 	}
 	close(fd);
 	return (0);

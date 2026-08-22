@@ -6,7 +6,7 @@
 /*   By: bsurilla <bsurilla@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/30 11:04:38 by bsurilla          #+#    #+#             */
-/*   Updated: 2026/08/22 00:39:01 by bsurilla         ###   ########.fr       */
+/*   Updated: 2026/08/22 18:12:08 by bsurilla         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,3 +36,28 @@ size_t	buff_len(char *buffer, char c)
 	return(i);
 }
 
+char	*process_parked(char **parked)
+{
+	char	*line;
+
+	if ((*parked)[0] == '\0')
+	{
+		free(*parked);
+		*parked = NULL;
+		return (NULL);
+	}
+	line = current_line(*parked);
+	if (!line)
+	{
+		free(*parked);
+		*parked = NULL;
+		return (NULL);
+	}
+	*parked = leftover(*parked, line);
+	if (!*parked)
+	{
+		free(line);
+		return (NULL);
+	}
+	return (line);
+}

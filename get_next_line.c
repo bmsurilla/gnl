@@ -6,7 +6,7 @@
 /*   By: bsurilla <bsurilla@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/30 11:04:05 by bsurilla          #+#    #+#             */
-/*   Updated: 2026/08/22 00:55:14 by bsurilla         ###   ########.fr       */
+/*   Updated: 2026/08/22 18:17:06 by bsurilla         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,8 +15,7 @@
 char	*get_next_line(int fd)
 {
 	static char	*parked_buffer;
-	ssize_t		read_bytes;
-	char		*buffer;
+	char		*tmp_buffer;
 	char		*line;
 	
 	if (!parked_buffer)
@@ -26,59 +25,24 @@ char	*get_next_line(int fd)
 			return (NULL);
 		parked_buffer[0] = '\0';
 	}
-	buffer = malloc(BUFFER_SIZE + 1);
-	if (!buffer)
+	tmp_buffer = malloc(BUFFER_SIZE + 1);
+	if (!tmp_buffer)
 		return (NULL);
-	while (check_nl(parked_buffer) == 0)
-	{
-		read_bytes = read(fd, buffer, BUFFER_SIZE);
-		if (read_bytes < 0)
-		{	
-			free(buffer);
-			free(parked_buffer);
-			return (NULL);
-		}
-		if (read_bytes == 0)
-			break;
-		buffer[read_bytes] = '\0';
-		parked_buffer = add_buffer(parked_buffer, buffer);
-		if(!parked_buffer)
-		{
-			free(buffer);
-			return (NULL);
-		}
-	}
-	free(buffer);
-	if (parked_buffer[0] == '\0')
-	{
-		free(parked_buffer);
-		parked_buffer = NULL;
-		return (NULL);
-	}
-	line = current_line(parked_buffer);
-	if (!line)
-	{
-		free(parked_buffer);
-		parked_buffer = NULL;
-		return (NULL);
-	}
-	parked_buffer = leftover(parked_buffer, line);
+	parked_buffer = read_until(fd, parked_buffer, tmp_buffer);
 	if (!parked_buffer)
-	{
-		free(line);
 		return (NULL);
-	}
+	line = process_parked(&parked_buffer);
 	return (line);
 }
 
-char	*add_buffer(char *parked, char *new_buffer)
+char	*add_buffer(char *parked, char *tmp_buffer)
 {
 	int 	i;
 	int		c;
 	char 	*parking;
 	
 	i = 0;
-	parking = malloc(buff_len(parked, '\0') + buff_len(new_buffer, '\0') + 1);
+	parking = malloc(buff_len(parked, '\0') + buff_len(tmp_buffer, '\0') + 1);
 	if (!parking)
 	{
 		free(parked);
@@ -90,9 +54,9 @@ char	*add_buffer(char *parked, char *new_buffer)
 		i++;
 	}
 	c = 0;
-	while (new_buffer[c])
+	while (tmp_buffer[c])
 	{
-		parking[i + c] = new_buffer[c];
+		parking[i + c] = tmp_buffer[c];
 		c++;
 	}
 	parking[i + c] = '\0';
@@ -148,4 +112,31 @@ char	*leftover(char *parked, char *line)
 	leftover[i] = '\0';
 	free(parked);
 	return (leftover);
+}
+
+char	*read_until(int fd, char *parked, char *tmp)
+{
+	ssize_t	read_bytes;
+	
+	while (check_nl(parked) == 0)
+	{
+		read_bytes = read(fd, tmp, BUFFER_SIZE);
+		if (read_bytes < 0)
+		{	
+			free(tmp);
+			free(parked);
+			return (NULL);
+		}
+		if (read_bytes == 0)
+			break;
+		tmp[read_bytes] = '\0';
+		parked = add_buffer(parked, tmp);
+		if(!parked)
+		{
+			free(tmp);
+			return (NULL);
+		}
+	}
+	free(tmp);
+	return (parked);
 }
