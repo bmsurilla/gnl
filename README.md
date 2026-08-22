@@ -48,6 +48,12 @@ cc main.c get_next_line.c get_next_line_utils.c \
 For example:
 
 ```c
+#include <fcntl.h>
+#include <unistd.h>  
+#include <stdio.h>  
+#include <stdlib.h> 
+#include "get_next_line.h"
+
 int	main(void)
 {
 	int		fd;
