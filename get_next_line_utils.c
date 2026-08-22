@@ -6,7 +6,7 @@
 /*   By: bsurilla <bsurilla@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/30 11:04:38 by bsurilla          #+#    #+#             */
-/*   Updated: 2026/08/22 18:12:08 by bsurilla         ###   ########.fr       */
+/*   Updated: 2026/08/22 19:50:23 by bsurilla         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 int	check_nl(char *buffer)
 {
 	int	i;
-	
+
 	i = 0;
 	while (buffer[i])
 	{
@@ -29,11 +29,11 @@ int	check_nl(char *buffer)
 size_t	buff_len(char *buffer, char c)
 {
 	size_t	i;
-	
+
 	i = 0;
-	while(buffer[i] != c && buffer[i])
+	while (buffer[i] != c && buffer[i])
 		i++;
-	return(i);
+	return (i);
 }
 
 char	*process_parked(char **parked)

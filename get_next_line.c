@@ -6,7 +6,7 @@
 /*   By: bsurilla <bsurilla@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/30 11:04:05 by bsurilla          #+#    #+#             */
-/*   Updated: 2026/08/22 18:17:06 by bsurilla         ###   ########.fr       */
+/*   Updated: 2026/08/22 19:47:36 by bsurilla         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ char	*get_next_line(int fd)
 	static char	*parked_buffer;
 	char		*tmp_buffer;
 	char		*line;
-	
+
 	if (!parked_buffer)
 	{
 		parked_buffer = malloc(1);
@@ -37,10 +37,10 @@ char	*get_next_line(int fd)
 
 char	*add_buffer(char *parked, char *tmp_buffer)
 {
-	int 	i;
+	int		i;
 	int		c;
-	char 	*parking;
-	
+	char	*parking;
+
 	i = 0;
 	parking = malloc(buff_len(parked, '\0') + buff_len(tmp_buffer, '\0') + 1);
 	if (!parking)
@@ -69,7 +69,7 @@ char	*current_line(char *parked)
 	int		i;
 	size_t	l_size;
 	char	*line;
-	
+
 	if (check_nl(parked) == 1)
 		l_size = buff_len(parked, '\n') + 1;
 	else
@@ -85,7 +85,7 @@ char	*current_line(char *parked)
 	}
 	line[i] = '\0';
 	return (line);
-} 
+}
 
 char	*leftover(char *parked, char *line)
 {
@@ -93,7 +93,7 @@ char	*leftover(char *parked, char *line)
 	size_t	lo_size;
 	size_t	l_size;
 	char	*leftover;
-	
+
 	l_size = buff_len(line, '\0');
 	lo_size = buff_len(parked, '\0') - l_size;
 	leftover = malloc(lo_size + 1);
@@ -117,21 +117,21 @@ char	*leftover(char *parked, char *line)
 char	*read_until(int fd, char *parked, char *tmp)
 {
 	ssize_t	read_bytes;
-	
+
 	while (check_nl(parked) == 0)
 	{
 		read_bytes = read(fd, tmp, BUFFER_SIZE);
 		if (read_bytes < 0)
-		{	
+		{
 			free(tmp);
 			free(parked);
 			return (NULL);
 		}
 		if (read_bytes == 0)
-			break;
+			break ;
 		tmp[read_bytes] = '\0';
 		parked = add_buffer(parked, tmp);
-		if(!parked)
+		if (!parked)
 		{
 			free(tmp);
 			return (NULL);
